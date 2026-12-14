@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 聖誕交換禮物 Magic 8 Ball 🎱</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle, #1a2e1b 0%, #0d160e 100%);
+            color: #fff;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        h1 {
+            font-size: 1.8rem;
+            color: #ff4d4d;
+            text-shadow: 0 0 10px rgba(255, 77, 77, 0.7), 2px 2px 0px #fff;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            font-size: 1rem;
+            color: #ffd700;
+            margin-bottom: 25px;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+        /* 聖誕彩燈裝飾 */
+        .lights {
+            position: absolute;
+            top: 10px;
+            display: flex;
+            gap: 15px;
+        }
+        .light {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: flash 1s infinite alternate;
+        }
+        .light:nth-child(odd) { background: #ff4d4d; animation-delay: 0.2s; }
+        .light:nth-child(even) { background: #ffd700; animation-delay: 0.6s; }
+        .light:nth-child(3n) { background: #2ecc71; animation-delay: 0.4s; }
+        @keyframes flash {
+            from { opacity: 0.3; filter: drop-shadow(0 0 1px currentColor); }
+            to { opacity: 1; filter: drop-shadow(0 0 8px currentColor); }
+        }
+
+        /* 8號球容器 */
+        .ball-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            cursor: pointer;
+            perspective: 800px;
+        }
+        .ball {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #4a4a4a, #111111 50%, #000000 100%);
+            box-shadow: inset -20px -20px 50px rgba(0,0,0,0.8),
+                        inset 20px 20px 40px rgba(255,255,255,0.25),
+                        0 25px 45px rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.1s ease;
+        }
+        /* 白色8字圓圈 */
+        .inner-circle {
+            width: 120px;
+            height: 120px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            font-weight: 900;
+            color: #111;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.3);
+            user-select: none;
+            transition: opacity 0.5s;
+        }
+        /* 答案視窗 */
+        .triangle-window {
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            background: #000c1f;
+            border-radius: 50%;
+            border: 4px solid #1a334d;
+            box-shadow: inset 0 0 20px #0066cc;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+        .triangle {
+            width: 0;
+            height: 0;
+            border-left: 45px solid transparent;
+            border-right: 45px solid transparent;
+            border-top: 75px solid #0052cc;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .answer-text {
+            position: absolute;
+            top: -65px;
+            width: 70px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: #99ccff;
+            text-shadow: 0 0 5px #00ffff;
+            line-height: 1.3;
+        }
+
+        /* 球體旋轉動畫 */
+        @keyframes shake-spin {
+            0% { transform: rotate(0deg) scale(1); }
+            15% { transform: rotate(25deg) translate(-10px, 10px) scale(0.95); }
+            30% { transform: rotate(-25deg) translate(15px, -15px); }
+            45% { transform: rotate(45deg) translate(-15px, -5px); }
+            60% { transform: rotate(-45deg) translate(10px, 15px); }
+            75% { transform: rotate(180deg) scale(1.02); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        .spinning {
+            animation: shake-spin 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        /* 底部提示 */
+        .hint {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #aaa;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+    </style>
+</head>
+<body>
+    <div class="lights">
+        <div class="light"></div><div class="light"></div><div class="light"></div>
+        <div class="light"></div><div class="light"></div><div class="light"></div>
+    </div>
+
+    <h1>🎄 聖誕命運 8 號球 🎱</h1>
+    <div class="subtitle">提問後點擊球體・請示神諭</div>
+
+    <div class="ball-container" onclick="shakeBall()">
+        <div class="ball" id="magicBall">
+            <div class="inner-circle" id="number8">8</div>
+            <div class="triangle-window" id="answerWindow">
+                <div class="triangle">
+                    <div class="answer-text" id="ansText">請示中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hint">🎯 發問完畢後點擊球體・讓球轉動顯現命運</div>
+
+    <script>
+        const answers = [
+            "沒錯！\n就是它", "毫無疑問！", "徵兆顯示\n可以", "看起來\n很棒！",
+            "絕對是！", "這還用問？", "機會很大！", "命中注定",
+            "很難說\n再問一次", "現在無法\n預測", "晚點再問", "心誠則靈",
+            "不要指望", "我的答案：\n不行", "不建議這樣", "絕對不要",
+            "想都別想！", "命運說NO！", "別做夢了", "太危險了"
+        ];
+
+        let isSpinning = false;
+
+        function shakeBall() {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            const ball = document.getElementById('magicBall');
+            const num8 = document.getElementById('number8');
+            const win = document.getElementById('answerWindow');
+            const ans = document.getElementById('ansText');
+
+            // 隱藏原本的8字與前次答案
+            win.style.display = 'none';
+            win.style.opacity = '0';
+            num8.style.opacity = '1';
+
+            // 啟動轉動/搖晃動畫
+            ball.classList.add('spinning');
+
+            // 在轉動到高潮時切換顯示答案
+            setTimeout(() => {
+                const randomAns = answers[Math.floor(Math.random() * answers.length)];
+                ans.innerText = randomAns;
+                num8.style.opacity = '0';
+                win.style.display = 'flex';
+                setTimeout(() => {
+                    win.style.opacity = '1';
+                }, 50);
+            }, 800);
+
+            // 動畫結束，重置狀態
+            setTimeout(() => {
+                ball.classList.remove('spinning');
+                isSpinning = false;
+            }, 1300);
+        }
+    </script>
+</body>
+</html>
